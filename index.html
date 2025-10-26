@@ -1,319 +1,137 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Pawcast - Gen Z Cute Design + Notifications</title>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Pacifico&display=swap" rel="stylesheet">
-  <style>
-    :root{
-      --pink:#ff7eb3; --lav:#a78bfa; --blue:#60a5fa;
-      --ink:#2d2740; --muted:#6e6a7e; --glass:rgba(255,255,255,.86);
-      --ring:#ff9ec9; --dash:#ffd5ea;
-      --radius:24px;
-    }
-    *{box-sizing:border-box}
-    body {
-      font-family: 'Outfit', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: linear-gradient(135deg, #ffe2f1, #e9d5ff, #bde0fe);
-      margin: 0; padding: 28px; color: var(--ink); min-height: 100vh; overflow-x: hidden;
-      display:flex; align-items:center; justify-content:center; flex-direction:column;
-    }
-    .blob { position:absolute; border-radius:50%; filter:blur(60px); opacity:.6; animation: float 10s ease-in-out infinite; z-index:-1 }
-    .blob.pink { width: 420px; height: 420px; background: #ffc1dc; top: -110px; left: -90px }
-    .blob.lav { width: 360px; height: 360px; background: #d8c4ff; bottom: -110px; right: -80px; animation-delay:1.5s }
-    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(18px)} }
+/* =====================  NOTIFICATION HELPERS  ===================== */
+// If you already have these elsewhere, keep one copy and remove duplicates.
+const PAWCAST_KEYS = {
+  photo: 'pawcastDogPhoto'
+};
 
-    .logo { font-family:'Pacifico', cursive; font-size: 2.8rem; text-align:center; margin: 0 0 12px }
-    .logo span{ background: linear-gradient(90deg, var(--pink), var(--lav), var(--blue)); -webkit-background-clip:text; color:transparent; text-shadow:0 2px 24px rgba(167,139,250,.35) }
+// Tiny in-memory guard so we don't ask for permission repeatedly
+let __pawcastSWReady = null;
 
-    .wrap{ width:min(760px, 92vw) }
-
-    .card { background: var(--glass); backdrop-filter: blur(12px); border-radius: var(--radius);
-            box-shadow: 0 20px 50px rgba(167,139,250,0.2); padding: 20px; margin-bottom:14px; }
-
-    .row { display:grid; grid-template-columns: 1fr; gap: 14px }
-    @media (min-width:720px){ .row{ grid-template-columns: 1.1fr .9fr } }
-
-    .hero { display:flex; align-items:center; gap:14px; justify-content:space-between }
-    .hero h2{ margin:0; font-size:1.4rem }
-    .sub{ color:var(--muted); margin:.2rem 0 0 }
-
-    .btn{ background: linear-gradient(90deg, var(--pink), var(--lav)); color:#fff; border:0; border-radius:999px;
-          padding:12px 16px; font-weight:800; cursor:pointer; width:100%; transition:.15s }
-    .btn:hover{ filter:brightness(1.06) }
-
-    /* avatar uploader */
-    .avatar-card{ display:flex; gap:14px; align-items:center }
-    .avatar{ width:84px; height:84px; border-radius:50%; background:#fff; border:3px solid #f3e8ff; box-shadow:0 10px 24px rgba(167,139,250,.22);
-             background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; font-size:2rem }
-    .avatar-actions{ flex:1 }
-    .pill{ display:inline-flex; align-items:center; gap:8px; padding:10px 12px; border-radius:999px; background:#fff; border:2px dashed var(--dash);
-           color:#ff63a7; font-weight:800; cursor:pointer }
-    input[type=file]{ display:none }
-
-    /* notifications */
-    .notify-grid{ display:grid; grid-template-columns:1fr; gap:10px }
-    .n-row{ display:flex; gap:10px; align-items:center }
-    .field{ background:#fff; border:2px solid #f3e8ff; border-radius:14px; padding:10px 12px; display:flex; align-items:center; gap:8px }
-    .field input[type=time]{ border:0; outline:0; font-weight:700; color:#4a4560; background:transparent }
-    .ghost{ background:#fff; color:var(--pink); border:2px solid var(--pink); border-radius:999px; padding:10px 14px; font-weight:800; cursor:pointer }
-
-    .tip{ color:var(--muted); font-size:.9rem }
-  </style>
-</head>
-<body>
-  <div class="blob pink"></div>
-  <div class="blob lav"></div>
-
-  <div class="wrap">
-    <h1 class="logo"><span>Pawcast</span></h1>
-    <p class="tag">walkies forecast for ✨ pawrents</p>
-
-    <!-- VIBE GRID: lavender podcast-card style but with paws  -->
-    <section class="vibe-grid">
-      <!-- Tile 1: big paw print + arc text -->
-      <div class="tile t1 card">
-        <div class="arc-text">new episode · walkies now ·</div>
-        <div class="hero-paw">🐾</div>
-        <div class="wave"></div>
-      </div>
-
-      <!-- Tile 2: guess the treat (letter blocks) -->
-      <div class="tile t2 card">
-        <div class="t2-top">
-          <h3>CAN YOU GUESS<br/>TODAY'S TREAT?</h3>
-          <p>Add a hint here</p>
-        </div>
-        <div class="t2-bottom">
-          <div class="letters">
-            <span>W</span><span>A</span><span>L</span><span>K</span><span>I</span><span>E</span><span>S</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tile 3: photo frame + title -->
-      <div class="tile t3 card">
-        <div class="t3-title">PAW<br/>CAST</div>
-        <div class="t3-photo" id="gridPhotoA">🐶</div>
-        <div class="t3-sub">THIS WEEK'S WALKIES</div>
-      </div>
-
-      <!-- Tile 4: repeated text + circular cutout -->
-      <div class="tile t4 card">
-        <div class="repeat">
-          <span>PAWCAST</span><span>PAWCAST</span><span>PAWCAST</span><span>PAWCAST</span>
-        </div>
-        <div class="cutout" id="gridPhotoB">🐾</div>
-      </div>
-
-      <!-- Tile 5: mini player list -->
-      <div class="tile t5 card">
-        <div class="t5-head">
-          <div class="mini-avatar" id="gridPhotoC">🐕</div>
-          <div>
-            <div class="t5-title">YOUR EPISODE NAME</div>
-            <div class="t5-host">Hosted by Pawrent</div>
-          </div>
-        </div>
-        <div class="t5-track"><span>Episode 01</span><span>Morning Sniffari · 12:37</span></div>
-        <div class="t5-track"><span>Episode 02</span><span>Rainy Day Zoomies · 14:16</span></div>
-        <div class="t5-track"><span>Episode 03</span><span>Beach Runs · 09:56</span></div>
-        <div class="t5-controls"><button>◄◄</button><button>►</button><button>►►</button></div>
-      </div>
-
-      <!-- Tile 6: phone mock -->
-      <div class="tile t6 card">
-        <div class="phone">
-          <div class="screen" id="gridPhotoD">🐶</div>
-          <div class="dock"><button>◄</button><button>►</button><button>⏸</button></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Existing functional section (avatar + notifications) -->
-    <div class="row">
-      <div class="card">
-        <div class="hero">
-          <div>
-            <h2>Perfect Walkies Weather! 🎀</h2>
-            <p class="sub">Make it personal with your pup's photo & cute alerts.</p>
-          </div>
-          <div id="dogAvatar" class="avatar" aria-label="Dog avatar">🐶</div>
-        </div>
-        <div class="avatar-card" style="margin-top:12px">
-          <label for="dogPhoto" class="pill">📸 Add/Change Dog Photo</label>
-          <input id="dogPhoto" type="file" accept="image/*" />
-          <button class="ghost" id="removePhotoBtn" title="Remove photo">Remove</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2 style="margin:0 0 8px">Notifications 🔔</h2>
-        <p class="tip" style="margin:0 0 12px">Enable cute browser alerts (no email needed). Works while the site is open. For true background pushes, you'll need a small backend later.</p>
-        <div class="notify-grid">
-          <button class="btn" id="enableBtn">Enable Notifications</button>
-          <div class="n-row">
-            <div class="field">
-              <span>⏰ Daily reminder time</span>
-              <input id="dailyTime" type="time" />
-            </div>
-            <button class="ghost" id="saveDailyBtn">Save</button>
-          </div>
-          <button class="ghost" id="testBtn">Send test paw 🐾</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" style="text-align:center">
-      <p class="tip">Pro tip: Add to your phone Home Screen for an app vibe. Ready later: real push (service worker + server) & weather-triggered alerts.</p>
-    </div>
-  </div>
-
-  <script>
-    // Palette tweak for podcast-card vibes
-    document.documentElement.style.setProperty('--pink', '#b28dcc');
-    document.documentElement.style.setProperty('--lav', '#8E7AB5');
-    document.documentElement.style.setProperty('--blue', '#C8B6E2');
-    document.body.style.background = 'linear-gradient(135deg,#f5f1ea,#e7def7)';
-
-    // --- Local storage keys
-    const PHOTO_KEY = 'pawcastDogPhoto';
-    const NOTIF_ENABLED = 'pawcastNotifEnabled';
-    const DAILY_TIME = 'pawcastDailyTime';
-    const DAILY_LAST = 'pawcastDailyLast';
-
-    // --- Elements
-    const avatar = document.getElementById('dogAvatar');
-    const fileInput = document.getElementById('dogPhoto');
-    const removeBtn = document.getElementById('removePhotoBtn');
-    const enableBtn = document.getElementById('enableBtn');
-    const testBtn = document.getElementById('testBtn');
-    const dailyTime = document.getElementById('dailyTime');
-    const saveDailyBtn = document.getElementById('saveDailyBtn');
-
-    // ALSO bind grid mock tiles to uploaded photo for cohesive vibe
-    const gridIDs = ['gridPhotoA','gridPhotoB','gridPhotoC','gridPhotoD'];
-
-    // ---- Service worker (blob) for notifications
-    const swCode = `self.addEventListener('install',e=>self.skipWaiting());
+async function pawcastEnsureSW() {
+  if (!('serviceWorker' in navigator)) return null;
+  if (__pawcastSWReady) return __pawcastSWReady;
+  // Minimal service worker as a Blob so you don't need extra files
+  const swCode = `self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>self.clients.claim());
-self.addEventListener('message',e=>{const d=e.data||{}; if(d.title){self.registration.showNotification(d.title,d.options||{})}});
-self.addEventListener('notificationclick',e=>{e.notification.close(); e.waitUntil(clients.openWindow('./'))});`;
+self.addEventListener('message',e=>{
+  const d=e.data||{};
+  if(d.title){ self.registration.showNotification(d.title, d.options||{}); }
+});
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  e.waitUntil(clients.openWindow('./'));
+});`;
+  const url = URL.createObjectURL(new Blob([swCode], { type: 'text/javascript' }));
+  try {
+    await navigator.serviceWorker.register(url);
+    __pawcastSWReady = navigator.serviceWorker.ready;
+    return __pawcastSWReady;
+  } catch (e) {
+    console.warn('SW registration failed', e);
+    return null;
+  }
+}
 
-    async function ensureSW(){
-      if(!('serviceWorker' in navigator)) return null;
-      if(navigator.serviceWorker.controller){ return navigator.serviceWorker.ready; }
-      const url = URL.createObjectURL(new Blob([swCode], {type:'text/javascript'}));
-      try{ await navigator.serviceWorker.register(url); return navigator.serviceWorker.ready; }
-      catch(err){ console.warn('SW registration failed', err); return null; }
+async function pawcastNotify(title, body, opts = {}) {
+  if (!('Notification' in window)) return;
+  if (Notification.permission !== 'granted') {
+    const p = await Notification.requestPermission();
+    if (p !== 'granted') return;
+  }
+  const reg = await pawcastEnsureSW();
+  const icon =
+    opts.icon ||
+    localStorage.getItem(PAWCAST_KEYS.photo) ||
+    'data:image/svg+xml;charset=utf-8,' +
+      encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><text x="16" y="44" font-size="32">🐾</text></svg>');
+  const payload = {
+    body,
+    icon,
+    badge: icon,
+    vibrate: [120, 40, 120],
+    tag: opts.tag || 'pawcast',
+    renotify: true
+  };
+  const ctrl = (await reg)?.active || navigator.serviceWorker.controller;
+  ctrl?.postMessage({ title, options: payload });
+}
+
+/* ===============  COOLDOWN / DEDUP UTILS (localStorage)  =============== */
+function _nowMin() { return Math.floor(Date.now() / 60000); }
+function _key(type) { return `pawcast:last:${type}`; }
+function canNotify(type, cooldownMins) {
+  const last = parseInt(localStorage.getItem(_key(type) )|| '0', 10);
+  const now = _nowMin();
+  return now - last >= cooldownMins;
+}
+function markNotified(type) { localStorage.setItem(_key(type), String(_nowMin())); }
+
+/* ===============  MAIN: CALL THIS AFTER state.weather IS READY  =============== */
+/**
+ * maybeNotif – smart notifications based on weather flags you already compute.
+ * @param {object} w   state.weather (expects: hasHeavyRain, willRainHeavySoon, hasLightRain, willRainLightSoon, tempC)
+ * @param {object} opt options:
+ *   dogName?: string
+ *   locationName?: string
+ *   tempLow?: number (default 3°C)
+ *   tempHigh?: number (default 26°C)
+ *   cooldownMins?: number (default 120 for heavy rain, 180 for others)
+ *   enableRainStop?: boolean (default true)
+ */
+async function maybeNotif(w, opt = {}) {
+  if (!w) return;
+
+  const dog = opt.dogName || 'your pup';
+  const place = opt.locationName ? ` in ${opt.locationName}` : '';
+  const low = Number.isFinite(opt.tempLow) ? opt.tempLow : 3;
+  const high = Number.isFinite(opt.tempHigh) ? opt.tempHigh : 26;
+  const heavyCD = opt.cooldownMins?.heavy ?? 120;   // mins
+  const softCD  = opt.cooldownMins?.soft  ?? 180;
+  const enableRainStop = opt.enableRainStop !== false;
+
+  // --- HEAVY RAIN (now/soon)
+  if ((w.hasHeavyRain || w.willRainHeavySoon) && canNotify('heavyRain', heavyCD)) {
+    await pawcastNotify('🌧️ Heavy rain alert', `Rain expected soon${place}. Quick walk for ${dog} before puddles!`);
+    markNotified('heavyRain');
+  }
+
+  // --- LIGHT RAIN SOON
+  if (!w.hasHeavyRain && (w.hasLightRain || w.willRainLightSoon) && canNotify('lightRain', softCD)) {
+    await pawcastNotify('🌦️ Drizzle incoming', `Light rain expected${place}. If ${dog} hates soggy paws, go now!`);
+    markNotified('lightRain');
+  }
+
+  // --- COLD / HOT
+  if (w.tempC <= low && canNotify('tooCold', softCD)) {
+    await pawcastNotify('🧣 Brrr!', `${w.tempC}°C${place}. Pop on a cozy jacket for ${dog}.`);
+    markNotified('tooCold');
+  }
+  if (w.tempC >= high && canNotify('tooHot', softCD)) {
+    await pawcastNotify('🔥 It’s toasty', `${w.tempC}°C${place}. Go early/late and bring water for ${dog}.`);
+    markNotified('tooHot');
+  }
+
+  // --- RAIN STOPPED (edge-triggered)
+  if (enableRainStop) {
+    const WAS_RAINING = 'pawcast:wasRaining';
+    const was = localStorage.getItem(WAS_RAINING) === '1';
+    const isRainingNow = w.hasHeavyRain || w.hasLightRain;
+    if (was && !isRainingNow && canNotify('rainStopped', 90)) {
+      await pawcastNotify('✨ Rain stopped!', `Skies cleared${place}. Great time to walk ${dog}.`);
+      markNotified('rainStopped');
     }
+    localStorage.setItem(WAS_RAINING, isRainingNow ? '1' : '0');
+  }
+}
 
-    function hasNotif(){ return 'Notification' in window; }
+/* =====================  HOW TO CALL  ===================== */
+// After you compute state.weather (e.g., at the end of process/render):
+maybeNotif(state.weather, {
+  dogName: state?.profile?.dogName,
+  locationName: state?.location?.name,
+  tempLow: 5,     // tweak if you like
+  tempHigh: 27,   // tweak if you like
+  // cooldownMins: { heavy: 120, soft: 180 }, // optional overrides
+  enableRainStop: true
+});
 
-    async function enableNotifications(){
-      if(!hasNotif()) { alert('Notifications not supported on this browser.'); return; }
-      const perm = await Notification.requestPermission();
-      if(perm !== 'granted'){ alert('Permission denied — you can enable it later.'); return; }
-      await ensureSW();
-      localStorage.setItem(NOTIF_ENABLED,'1');
-      toast('Notifications enabled ✨');
-    }
-
-    async function sendNotification(title, body){
-      if(Notification.permission !== 'granted') return;
-      const reg = await ensureSW();
-      const options = { body, icon: getIcon(), badge: getIcon(), vibrate:[100,30,100], tag:'pawcast', renotify:true };
-      const ctrl = (await reg)?.active || navigator.serviceWorker.controller;
-      ctrl?.postMessage({ title, options });
-    }
-
-    function getIcon(){
-      const src = localStorage.getItem(PHOTO_KEY);
-      return src || 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><text x=\"16\" y=\"44\" font-size=\"32\">🐾</text></svg>`);
-    }
-
-    // --- Daily reminder loop (works while page is open)
-    function startDailyLoop(){
-      setInterval(()=>{
-        const t = localStorage.getItem(DAILY_TIME);
-        if(!t || localStorage.getItem(NOTIF_ENABLED)!=='1') return;
-        const now = new Date();
-        const [hh,mm] = t.split(':').map(n=>parseInt(n,10));
-        const key = `${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}`;
-        if(now.getHours()===hh && now.getMinutes()===mm){
-          const last = localStorage.getItem(DAILY_LAST);
-          if(last!==key){
-            sendNotification('🐾 Walkies time!', 'Time for a quick sniff & stretch!');
-            localStorage.setItem(DAILY_LAST, key);
-          }
-        }
-      }, 1000);
-    }
-
-    // --- Photo upload handling
-    fileInput?.addEventListener('change', (e)=>{
-      const file = e.target.files?.[0];
-      if(!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const data = reader.result;
-        localStorage.setItem(PHOTO_KEY, data);
-        applyAvatar(data);
-        syncGridPhotos(data);
-        toast('Dog photo saved 🐶');
-      };
-      reader.readAsDataURL(file);
-    });
-
-    removeBtn?.addEventListener('click', ()=>{
-      localStorage.removeItem(PHOTO_KEY);
-      applyAvatar(null); syncGridPhotos(null);
-      toast('Photo removed');
-    });
-
-    function applyAvatar(src){
-      if(src){ avatar.style.backgroundImage = `url('${src}')`; avatar.textContent = ''; }
-      else{ avatar.style.backgroundImage = 'none'; avatar.textContent = '🐶'; }
-    }
-
-    function syncGridPhotos(src){
-      gridIDs.forEach(id=>{
-        const el = document.getElementById(id);
-        if(!el) return;
-        if(src){ el.style.backgroundImage = `url('${src}')`; el.textContent=''; }
-        else { el.style.backgroundImage='none'; el.textContent='🐾'; }
-      });
-    }
-
-    // --- Small toast helper
-    function toast(msg){
-      const t = document.createElement('div');
-      t.textContent = msg;
-      t.style.position='fixed'; t.style.left='50%'; t.style.bottom='22px'; t.style.transform='translateX(-50%)';
-      t.style.background='#fff'; t.style.border='2px dashed var(--dash)'; t.style.padding='10px 14px'; t.style.borderRadius='14px';
-      t.style.boxShadow='0 10px 24px rgba(167,139,250,.18)'; t.style.zIndex='9999';
-      document.body.appendChild(t);
-      setTimeout(()=>t.remove(), 1800);
-    }
-
-    // --- Wire up notification controls
-    enableBtn?.addEventListener('click', enableNotifications);
-    testBtn?.addEventListener('click', ()=> sendNotification('🐾 Pawcast', 'This is your test paw!'));
-    saveDailyBtn?.addEventListener('click', ()=>{
-      const val = dailyTime.value;
-      if(!val) { toast('Pick a time first'); return; }
-      localStorage.setItem(DAILY_TIME, val);
-      toast(`Daily reminder set for ${val}`);
-    });
-
-    // --- Init
-    (function init(){
-      const saved = localStorage.getItem(PHOTO_KEY);
-      applyAvatar(saved); syncGridPhotos(saved);
-      const t = localStorage.getItem(DAILY_TIME); if(t) dailyTime.value = t;
-      startDailyLoop();
-    })();
-  </script>
-</body>
-</html>
