@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Pawcast">
     <meta name="description" content="Weather forecasts for dog walking - perfect for Vancouver pawrents!">
     <title>Pawcast - Weather for Dog Walking</title>
@@ -17,64 +17,99 @@
         }
         
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #ffecd2 0%, #bde0fe 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
             min-height: 100vh;
-            padding: 20px;
+            padding: 0;
             -webkit-font-smoothing: antialiased;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="2" fill="white" opacity="0.1"/></svg>') repeat;
+            pointer-events: none;
         }
         
         .container {
             max-width: 600px;
             margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
         }
         
-        .header {
+        .hero-header {
             text-align: center;
-            margin-bottom: 30px;
-            padding-top: 20px;
+            padding: 30px 20px 20px;
+            color: white;
         }
         
-        .header h1 {
-            font-size: 2.5rem;
-            color: #2d3748;
-            margin-bottom: 5px;
+        .hero-header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            letter-spacing: -1px;
         }
         
-        .header p {
-            color: #4a5568;
+        .hero-header .tagline {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            font-weight: 500;
         }
         
         .card {
             background: white;
-            border-radius: 25px;
-            padding: 30px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            border-radius: 30px;
+            padding: 0;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
             margin-bottom: 20px;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        
+        .card-content {
+            padding: 30px;
         }
         
         .setup-card {
             text-align: center;
+            padding: 40px 30px;
         }
         
         .setup-card .dog-icon {
-            font-size: 4rem;
+            font-size: 5rem;
             margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
         }
         
         .setup-card h2 {
-            font-size: 1.8rem;
+            font-size: 2rem;
             color: #2d3748;
             margin-bottom: 10px;
+            font-weight: 700;
         }
         
         .setup-card p {
             color: #718096;
-            margin-bottom: 25px;
+            margin-bottom: 30px;
+            font-size: 1.05rem;
         }
         
         .input-group {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
             text-align: left;
         }
         
@@ -82,188 +117,291 @@
             display: block;
             font-weight: 600;
             color: #4a5568;
-            margin-bottom: 8px;
-            font-size: 0.9rem;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
         }
         
         .input-group input, .input-group select {
             width: 100%;
-            padding: 15px;
+            padding: 16px;
             border: 2px solid #e2e8f0;
-            border-radius: 12px;
+            border-radius: 15px;
             font-size: 1rem;
-            transition: border-color 0.3s;
-            background: white;
+            transition: all 0.3s;
+            background: #f7fafc;
         }
         
         .input-group input:focus, .input-group select:focus {
             outline: none;
-            border-color: #f97316;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
         }
         
-        .input-group small {
-            display: block;
-            color: #718096;
-            margin-top: 8px;
-            font-size: 0.8rem;
+        .photo-upload {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .photo-preview {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 5px solid white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .photo-preview .placeholder {
+            font-size: 4rem;
+        }
+        
+        .photo-upload-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.3s;
+        }
+        
+        .photo-upload-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .photo-upload input[type="file"] {
+            display: none;
         }
         
         .btn {
             width: 100%;
-            padding: 15px;
-            background: #f97316;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border: none;
-            border-radius: 12px;
-            font-size: 1.1rem;
-            font-weight: 600;
+            border-radius: 15px;
+            font-size: 1.15rem;
+            font-weight: 700;
             cursor: pointer;
-            transition: background 0.3s;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
         }
         
         .btn:hover {
-            background: #ea580c;
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
         }
         
         .btn:active {
-            transform: scale(0.98);
+            transform: translateY(0);
         }
         
         .loading {
             text-align: center;
-            padding: 60px 20px;
+            padding: 80px 20px;
         }
         
         .loading .spinner {
-            font-size: 4rem;
+            font-size: 5rem;
             animation: bounce 1.5s infinite;
         }
         
         .loading p {
-            font-size: 1.2rem;
+            font-size: 1.3rem;
             color: #4a5568;
-            margin-top: 15px;
+            margin-top: 20px;
+            font-weight: 600;
         }
         
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-20px); }
-        }
-        
-        .weather-header {
+        .profile-hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            margin-bottom: 25px;
+            gap: 20px;
+            color: white;
         }
         
-        .temp-display {
+        .profile-hero .dog-photo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        
+        .profile-hero .dog-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .profile-hero .dog-photo .emoji {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .profile-hero .info {
             flex: 1;
         }
         
-        .temp-display .temp-dual {
-            font-size: 3rem;
-            font-weight: bold;
+        .profile-hero .dog-name {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+        
+        .profile-hero .dog-breed {
+            opacity: 0.95;
+            font-size: 1rem;
+        }
+        
+        .time-display {
+            background: white;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 2px solid #f7fafc;
+        }
+        
+        .time-display .current-time {
+            font-size: 2.5rem;
+            font-weight: 800;
             color: #2d3748;
-            line-height: 1.2;
+            margin-bottom: 5px;
         }
         
-        .temp-display .temp-dual .temp-primary {
-            font-size: 4rem;
-        }
-        
-        .temp-display .temp-dual .temp-secondary {
-            font-size: 1.5rem;
-            color: #64748b;
-            margin-left: 10px;
-        }
-        
-        .temp-display .description {
-            color: #4a5568;
-            text-transform: capitalize;
-            font-size: 1.1rem;
-            margin-top: 5px;
-        }
-        
-        .temp-display .feels-like {
+        .time-display .current-date {
+            font-size: 1rem;
             color: #718096;
-            font-size: 0.9rem;
-            margin-top: 5px;
         }
         
-        .dog-avatar {
+        .weather-main {
+            padding: 30px;
+            text-align: center;
+            background: linear-gradient(180deg, #f7fafc 0%, white 100%);
+        }
+        
+        .weather-main .temp-dual {
             font-size: 5rem;
-            animation: bounce 2s infinite;
+            font-weight: 800;
+            color: #2d3748;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+        
+        .weather-main .temp-secondary {
+            font-size: 2rem;
+            color: #94a3b8;
+            margin-left: 15px;
+        }
+        
+        .weather-main .description {
+            font-size: 1.3rem;
+            color: #64748b;
+            text-transform: capitalize;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .weather-main .feels-like {
+            color: #94a3b8;
+            font-size: 0.95rem;
         }
         
         .recommendation {
-            border: 3px solid;
+            margin: 30px;
             border-radius: 20px;
-            padding: 25px;
-            margin-bottom: 25px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
         }
         
         .recommendation.perfect {
-            background: #d1fae5;
-            border-color: #34d399;
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
         }
         
         .recommendation.quick {
-            background: #fef3c7;
-            border-color: #fbbf24;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
         }
         
         .recommendation.wait {
-            background: #dbeafe;
-            border-color: #60a5fa;
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
         }
         
         .recommendation h2 {
-            font-size: 1.5rem;
+            font-size: 1.8rem;
             color: #2d3748;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
+            font-weight: 800;
         }
         
         .recommendation p {
             color: #4a5568;
-            font-size: 1.05rem;
+            font-size: 1.1rem;
+            font-weight: 500;
         }
         
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 15px;
-            margin-bottom: 25px;
+            padding: 20px 30px;
         }
         
         .stat-box {
-            background: #f0f9ff;
-            border-radius: 15px;
-            padding: 20px;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-radius: 20px;
+            padding: 20px 15px;
             text-align: center;
         }
         
         .stat-box .icon {
-            font-size: 1.8rem;
-            margin-bottom: 8px;
+            font-size: 2rem;
+            margin-bottom: 10px;
         }
         
         .stat-box .label {
             color: #64748b;
             font-size: 0.85rem;
             margin-bottom: 5px;
+            font-weight: 600;
         }
         
         .stat-box .value {
-            font-weight: bold;
+            font-weight: 800;
             color: #2d3748;
-            font-size: 1.1rem;
+            font-size: 1.2rem;
+        }
+        
+        .hourly-section {
+            padding: 30px;
         }
         
         .hourly-section h3 {
-            font-weight: bold;
+            font-weight: 800;
             color: #2d3748;
-            margin-bottom: 15px;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
         }
         
         .hourly-item {
@@ -271,19 +409,25 @@
             justify-content: space-between;
             align-items: center;
             background: #f8fafc;
-            border-radius: 12px;
-            padding: 15px;
-            margin-bottom: 10px;
+            border-radius: 15px;
+            padding: 18px;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+        }
+        
+        .hourly-item:hover {
+            background: #f1f5f9;
+            transform: translateX(5px);
         }
         
         .hourly-item .time {
-            font-weight: 500;
+            font-weight: 600;
             color: #4a5568;
             min-width: 80px;
         }
         
         .hourly-item .weather-icon {
-            font-size: 1.5rem;
+            font-size: 1.8rem;
         }
         
         .hourly-item .temp-both {
@@ -292,44 +436,86 @@
         }
         
         .hourly-item .temp-both .primary {
-            font-weight: bold;
+            font-weight: 800;
             color: #2d3748;
-            font-size: 1.1rem;
+            font-size: 1.2rem;
         }
         
         .hourly-item .temp-both .secondary {
-            color: #64748b;
-            font-size: 0.85rem;
+            color: #94a3b8;
+            font-size: 0.9rem;
             margin-top: 2px;
         }
         
-        .settings-btn {
-            background: white;
-            border-radius: 20px;
-            padding: 15px;
-            text-align: center;
-            color: #718096;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            margin-bottom: 10px;
-            transition: all 0.3s;
+        .action-buttons {
+            padding: 20px 30px 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
         }
         
-        .settings-btn:hover {
+        .action-btn {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 18px;
+            text-align: center;
+            color: #4a5568;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .action-btn:hover {
             background: #f7fafc;
+            border-color: #667eea;
+            color: #667eea;
             transform: translateY(-2px);
         }
         
-        .settings-btn:active {
+        .action-btn:active {
             transform: translateY(0);
+        }
+        
+        .action-btn.primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+        }
+        
+        .action-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .notification-badge {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 30px;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+        }
+        
+        .notification-badge.disabled {
+            background: #e2e8f0;
+            color: #64748b;
+            box-shadow: none;
         }
         
         .location-btn {
             background: white;
-            border: 2px solid #f97316;
-            color: #f97316;
-            padding: 12px 20px;
-            border-radius: 10px;
+            border: 2px solid #667eea;
+            color: #667eea;
+            padding: 14px 25px;
+            border-radius: 12px;
             font-weight: 600;
             cursor: pointer;
             margin-top: 15px;
@@ -338,59 +524,16 @@
         }
         
         .location-btn:hover {
-            background: #fff7ed;
-        }
-        
-        .location-btn:active {
-            transform: scale(0.98);
-        }
-        
-        .profile-badge {
-            background: linear-gradient(135deg, #f97316 0%, #fb923c 100%);
+            background: #667eea;
             color: white;
-            padding: 15px 20px;
-            border-radius: 15px;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-        
-        .profile-badge .dog-name {
-            font-size: 1.5rem;
-            font-weight: bold;
-            margin-bottom: 5px;
-        }
-        
-        .profile-badge .dog-breed {
-            opacity: 0.9;
-            font-size: 0.95rem;
-        }
-        
-        .time-display {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 20px;
-            border-radius: 20px;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-        
-        .time-display .current-time {
-            font-size: 3rem;
-            font-weight: bold;
-            margin-bottom: 5px;
-        }
-        
-        .time-display .current-date {
-            font-size: 1.1rem;
-            opacity: 0.9;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="header">
+        <div class="hero-header">
             <h1>🐾 Pawcast</h1>
-            <p id="location-name">Vancouver, BC</p>
+            <p class="tagline">Perfect walks, every time</p>
         </div>
         
         <div id="app"></div>
@@ -399,7 +542,7 @@
     <script>
         // Application State
         let state = {
-            apiKey: 'a60e317285807726bd7aabe2225f17b7', // Your API key - embedded for all users
+            apiKey: 'a60e317285807726bd7aabe2225f17b7',
             location: { 
                 lat: 49.2827, 
                 lon: -123.1207, 
@@ -407,7 +550,8 @@
             },
             weather: null,
             loading: false,
-            profile: JSON.parse(localStorage.getItem('pawcastProfile') || 'null')
+            profile: JSON.parse(localStorage.getItem('pawcastProfile') || 'null'),
+            notificationsEnabled: localStorage.getItem('pawcastNotifications') === 'true'
         };
 
         // Initialize the app
@@ -419,7 +563,7 @@
             }
         }
 
-        // Fetch weather data from OpenWeather API
+        // Fetch weather data
         async function fetchWeather() {
             state.loading = true;
             renderLoading();
@@ -429,13 +573,14 @@
                     `https://api.openweathermap.org/data/2.5/forecast?lat=${state.location.lat}&lon=${state.location.lon}&units=metric&appid=${state.apiKey}`
                 );
                 
-                if (!response.ok) {
-                    throw new Error('Failed to fetch weather');
-                }
+                if (!response.ok) throw new Error('Failed to fetch weather');
                 
                 const data = await response.json();
                 processWeatherData(data);
                 renderWeather();
+                
+                // Check if we should send notification
+                checkWeatherNotification();
             } catch (error) {
                 console.error('Weather fetch error:', error);
                 alert('Error fetching weather. Please try again or check your connection.');
@@ -445,34 +590,27 @@
             state.loading = false;
         }
 
-        // Process the weather API response
+        // Process weather data
         function processWeatherData(data) {
             const current = data.list[0];
             const next3Hours = data.list.slice(0, 3);
             
-            // Only flag HEAVY rain or dangerous weather - light conditions are OK!
             const weatherMain = current.weather[0].main;
             const weatherDesc = current.weather[0].description.toLowerCase();
             
-            // Bad weather: heavy rain, thunderstorm, or extreme conditions
             const isBadWeather = (main, desc) => {
-                if (main === 'Thunderstorm') return true; // Always bad
+                if (main === 'Thunderstorm') return true;
                 if (main === 'Rain' && (desc.includes('heavy') || desc.includes('moderate'))) return true;
                 if (main === 'Snow' && desc.includes('heavy')) return true;
                 return false;
             };
             
-            // Light drizzle, light rain, clouds = all OK for walking!
             const hasHeavyRain = isBadWeather(weatherMain, weatherDesc);
             const willRainHeavySoon = next3Hours.some(hour => 
                 isBadWeather(hour.weather[0].main, hour.weather[0].description.toLowerCase())
             );
             
-            // Check if light rain is coming (for "quick walk" warning)
             const hasLightRain = weatherMain === 'Rain' || weatherMain === 'Drizzle';
-            const willRainLightSoon = next3Hours.some(hour => 
-                hour.weather[0].main === 'Rain' || hour.weather[0].main === 'Drizzle'
-            );
             
             state.weather = {
                 tempC: Math.round(current.main.temp),
@@ -485,12 +623,82 @@
                 hasHeavyRain,
                 willRainHeavySoon,
                 hasLightRain,
-                willRainLightSoon,
                 hourly: data.list.slice(0, 12)
             };
         }
 
-        // Get dog emoji based on breed or weather
+        // Check if notification should be sent
+        function checkWeatherNotification() {
+            if (!state.notificationsEnabled || !state.weather) return;
+            
+            const lastNotification = localStorage.getItem('pawcastLastNotification');
+            const now = Date.now();
+            
+            // Only send notification once per hour
+            if (lastNotification && now - parseInt(lastNotification) < 3600000) return;
+            
+            let message = null;
+            
+            if (!state.weather.hasHeavyRain && !state.weather.willRainHeavySoon) {
+                message = `Perfect time for ${state.profile.dogName}'s walk! 🐕 It's ${state.weather.tempC}°C`;
+            } else if (state.weather.willRainHeavySoon) {
+                message = `Quick! Walk ${state.profile.dogName} now - heavy rain coming soon! ⚡`;
+            }
+            
+            if (message && 'Notification' in window && Notification.permission === 'granted') {
+                new Notification('🐾 Pawcast Weather Alert', {
+                    body: message,
+                    icon: '🐕',
+                    badge: '🐾'
+                });
+                localStorage.setItem('pawcastLastNotification', now.toString());
+            }
+        }
+
+        // Enable notifications
+        async function enableNotifications() {
+            if (!('Notification' in window)) {
+                alert('Your browser doesn\'t support notifications 😢');
+                return;
+            }
+            
+            const permission = await Notification.requestPermission();
+            
+            if (permission === 'granted') {
+                state.notificationsEnabled = true;
+                localStorage.setItem('pawcastNotifications', 'true');
+                alert('🎉 Notifications enabled! You\'ll get alerts about perfect walking weather!');
+                renderWeather();
+            } else {
+                alert('Notifications denied. You can enable them later in settings!');
+            }
+        }
+
+        // Disable notifications
+        function disableNotifications() {
+            state.notificationsEnabled = false;
+            localStorage.setItem('pawcastNotifications', 'false');
+            renderWeather();
+        }
+
+        // Handle dog photo upload
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('dog-photo-preview');
+                if (img) {
+                    img.src = e.target.result;
+                    // Store in temp state for saving later
+                    window.tempDogPhoto = e.target.result;
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Get dog emoji
         function getDogEmoji() {
             if (state.profile && state.profile.breed) {
                 const breedEmojis = {
@@ -509,31 +717,32 @@
                 };
                 return breedEmojis[state.profile.breed] || '🐕';
             }
-            
-            if (!state.weather) return '🐕';
-            if (state.weather.hasRain) return '🐕‍🦺';
-            if (state.weather.tempC < 5) return '🦮';
-            if (state.weather.tempC > 20) return '🐕';
-            return '🐶';
+            return '🐕';
         }
 
-        // Get personalized walk recommendation
+        // Get walk recommendation
         function getRecommendation() {
             if (!state.weather) return null;
             
             const dogName = state.profile?.dogName || 'Your pup';
             
-            if (state.weather.hasRain) {
+            if (state.weather.hasHeavyRain) {
                 return {
                     class: 'wait',
-                    title: 'Puddle Alert! 🌧️',
-                    message: `Keep ${dogName}'s paws dry for now`
+                    title: 'Heavy Rain Alert! 🌧️',
+                    message: `Keep ${dogName}'s paws dry - it's pouring out there!`
                 };
-            } else if (state.weather.willRainSoon) {
+            } else if (state.weather.willRainHeavySoon) {
                 return {
                     class: 'quick',
                     title: 'Quick Zoomies Time! ⚡',
-                    message: `Perfect for a short walk with ${dogName} before rain`
+                    message: `Take ${dogName} for a quick walk - heavy rain coming!`
+                };
+            } else if (state.weather.hasLightRain) {
+                return {
+                    class: 'perfect',
+                    title: 'Good Walking Weather! 🌦️',
+                    message: `Light rain won't stop ${dogName} - perfect for a walk!`
                 };
             } else {
                 return {
@@ -544,7 +753,7 @@
             }
         }
 
-        // Request user's current location
+        // Request location
         function requestLocation() {
             if (!navigator.geolocation) {
                 alert('Geolocation is not supported by your browser');
@@ -558,7 +767,6 @@
                         lon: position.coords.longitude,
                         name: 'Your Location'
                     };
-                    document.getElementById('location-name').textContent = state.location.name;
                     if (state.profile) {
                         fetchWeather();
                     }
@@ -569,14 +777,29 @@
             );
         }
 
-        // Render profile setup screen
+        // Render profile setup
         function renderProfileSetup() {
             const app = document.getElementById('app');
+            const existingPhoto = state.profile?.photo || '';
+            
             app.innerHTML = `
                 <div class="card setup-card">
                     <div class="dog-icon">🐶</div>
-                    <h2>Tell us about your pup!</h2>
+                    <h2>Meet Your Pup!</h2>
                     <p>Customize your Pawcast experience</p>
+                    
+                    <div class="photo-upload">
+                        <div class="photo-preview">
+                            ${existingPhoto ? 
+                                `<img id="dog-photo-preview" src="${existingPhoto}" alt="Your dog">` :
+                                `<div class="placeholder" id="dog-photo-preview">📸</div>`
+                            }
+                        </div>
+                        <label class="photo-upload-btn">
+                            ${existingPhoto ? 'Change Photo' : 'Add Dog Photo'}
+                            <input type="file" accept="image/*" onchange="handlePhotoUpload(event)">
+                        </label>
+                    </div>
                     
                     <div class="input-group">
                         <label>Your Dog's Name</label>
@@ -584,7 +807,7 @@
                             type="text" 
                             id="dog-name-input" 
                             placeholder="e.g., Max, Bella, Charlie"
-                            value=""
+                            value="${state.profile?.dogName || ''}"
                         >
                     </div>
                     
@@ -606,16 +829,6 @@
                         </select>
                     </div>
                     
-                    <div class="input-group">
-                        <label>Your Name (Optional)</label>
-                        <input 
-                            type="text" 
-                            id="owner-name-input" 
-                            placeholder="Your name"
-                            value=""
-                        >
-                    </div>
-                    
                     <button class="btn" onclick="saveProfile()">
                         Start Tracking Walkies! 🐾
                     </button>
@@ -625,9 +838,13 @@
                     </button>
                 </div>
             `;
+            
+            if (state.profile) {
+                document.getElementById('dog-breed-input').value = state.profile.breed;
+            }
         }
 
-        // Render loading screen
+        // Render loading
         function renderLoading() {
             const app = document.getElementById('app');
             app.innerHTML = `
@@ -638,12 +855,12 @@
             `;
         }
 
-        // Render main weather display
+        // Render weather
         function renderWeather() {
             const rec = getRecommendation();
             const app = document.getElementById('app');
             
-            // Build hourly forecast HTML - showing 12 hours
+            // Build hourly HTML
             let hourlyHtml = '';
             state.weather.hourly.forEach(hour => {
                 const time = new Date(hour.dt * 1000);
@@ -652,15 +869,13 @@
                     hour12: true 
                 });
                 
-                // Get appropriate weather icon based on condition
                 const weatherMain = hour.weather[0].main;
-                let weatherIcon = '☁️'; // default clouds
+                let weatherIcon = '☁️';
                 if (weatherMain === 'Clear') weatherIcon = '☀️';
                 else if (weatherMain === 'Rain') weatherIcon = '🌧️';
                 else if (weatherMain === 'Drizzle') weatherIcon = '🌦️';
                 else if (weatherMain === 'Thunderstorm') weatherIcon = '⛈️';
                 else if (weatherMain === 'Snow') weatherIcon = '❄️';
-                else if (weatherMain === 'Clouds') weatherIcon = '☁️';
                 
                 const tempC = Math.round(hour.main.temp);
                 const tempF = Math.round(hour.main.temp * 9/5 + 32);
@@ -677,33 +892,46 @@
                 `;
             });
             
-            // Profile badge if profile exists
-            const profileBadge = state.profile ? `
-                <div class="profile-badge">
-                    <div class="dog-name">${getDogEmoji()} ${state.profile.dogName}</div>
-                    <div class="dog-breed">${state.profile.breed}</div>
+            // Notification status
+            const notificationHtml = state.notificationsEnabled ? `
+                <div class="notification-badge">
+                    🔔 Notifications ON - You'll get walk alerts!
                 </div>
-            ` : '';
+            ` : `
+                <div class="notification-badge disabled">
+                    🔕 Enable notifications for walk alerts
+                </div>
+            `;
+            
+            // Dog photo or emoji
+            const dogPhotoHtml = state.profile.photo ? 
+                `<img src="${state.profile.photo}" alt="${state.profile.dogName}">` :
+                `<div class="emoji">${getDogEmoji()}</div>`;
             
             app.innerHTML = `
-                <div class="time-display">
-                    <div class="current-time" id="current-time">--:--</div>
-                    <div class="current-date" id="current-date">Loading...</div>
-                </div>
-                
-                ${profileBadge}
-                
                 <div class="card">
-                    <div class="weather-header">
-                        <div class="temp-display">
-                            <div class="temp-dual">
-                                <span class="temp-primary">${state.weather.tempC}°C</span>
-                                <span class="temp-secondary">${state.weather.tempF}°F</span>
-                            </div>
-                            <div class="description">${state.weather.description}</div>
-                            <div class="feels-like">Feels like ${state.weather.feelsLikeC}°C / ${state.weather.feelsLikeF}°F</div>
+                    <div class="profile-hero">
+                        <div class="dog-photo">
+                            ${dogPhotoHtml}
                         </div>
-                        <div class="dog-avatar">${getDogEmoji()}</div>
+                        <div class="info">
+                            <div class="dog-name">${state.profile.dogName}</div>
+                            <div class="dog-breed">${state.profile.breed}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="time-display">
+                        <div class="current-time" id="current-time">--:--</div>
+                        <div class="current-date" id="current-date">Loading...</div>
+                    </div>
+                    
+                    <div class="weather-main">
+                        <div class="temp-dual">
+                            ${state.weather.tempC}°
+                            <span class="temp-secondary">${state.weather.tempF}°</span>
+                        </div>
+                        <div class="description">${state.weather.description}</div>
+                        <div class="feels-like">Feels like ${state.weather.feelsLikeC}°C / ${state.weather.feelsLikeF}°F</div>
                     </div>
                     
                     <div class="recommendation ${rec.class}">
@@ -715,7 +943,7 @@
                         <div class="stat-box">
                             <div class="icon">💨</div>
                             <div class="label">Wind</div>
-                            <div class="value">${state.weather.wind} km/h</div>
+                            <div class="value">${state.weather.wind}<br>km/h</div>
                         </div>
                         <div class="stat-box">
                             <div class="icon">💧</div>
@@ -725,30 +953,33 @@
                         <div class="stat-box">
                             <div class="icon">⏰</div>
                             <div class="label">Next 3h</div>
-                            <div class="value">${state.weather.willRainSoon ? '🌧️' : '✨'}</div>
+                            <div class="value">${state.weather.willRainHeavySoon ? '🌧️' : '✨'}</div>
                         </div>
                     </div>
                     
                     <div class="hourly-section">
-                        <h3>Next 12 Hours Sniff-cast</h3>
+                        <h3>Next 12 Hours</h3>
                         ${hourlyHtml}
                     </div>
-                </div>
-                
-                <div class="settings-btn" onclick="editProfile()">
-                    🐕 Edit Profile
-                </div>
-                <div class="settings-btn" onclick="requestLocation()">
-                    📍 Update Location
+                    
+                    ${notificationHtml}
+                    
+                    <div class="action-buttons">
+                        ${!state.notificationsEnabled ? 
+                            '<button class="action-btn primary" onclick="enableNotifications()">🔔 Enable Walk Alerts</button>' :
+                            '<button class="action-btn" onclick="disableNotifications()">🔕 Disable Notifications</button>'
+                        }
+                        <button class="action-btn" onclick="editProfile()">🐕 Edit Profile & Photo</button>
+                        <button class="action-btn" onclick="requestLocation()">📍 Update Location</button>
+                    </div>
                 </div>
             `;
             
-            // Start the clock
             updateClock();
             setInterval(updateClock, 1000);
         }
-        
-        // Update clock display
+
+        // Update clock
         function updateClock() {
             const now = new Date();
             const timeStr = now.toLocaleTimeString('en-US', { 
@@ -760,8 +991,7 @@
             const dateStr = now.toLocaleDateString('en-US', { 
                 weekday: 'long',
                 month: 'long',
-                day: 'numeric',
-                year: 'numeric'
+                day: 'numeric'
             });
             
             const timeEl = document.getElementById('current-time');
@@ -775,7 +1005,6 @@
         function saveProfile() {
             const dogName = document.getElementById('dog-name-input').value.trim();
             const breed = document.getElementById('dog-breed-input').value;
-            const ownerName = document.getElementById('owner-name-input').value.trim();
             
             if (!dogName) {
                 alert('Please enter your dog\'s name');
@@ -785,26 +1014,20 @@
             state.profile = {
                 dogName,
                 breed,
-                ownerName: ownerName || 'Pawrent'
+                photo: window.tempDogPhoto || state.profile?.photo || ''
             };
             
             localStorage.setItem('pawcastProfile', JSON.stringify(state.profile));
+            window.tempDogPhoto = null;
             fetchWeather();
         }
 
         // Edit profile
         function editProfile() {
             renderProfileSetup();
-            if (state.profile) {
-                setTimeout(() => {
-                    document.getElementById('dog-name-input').value = state.profile.dogName;
-                    document.getElementById('dog-breed-input').value = state.profile.breed;
-                    document.getElementById('owner-name-input').value = state.profile.ownerName;
-                }, 100);
-            }
         }
 
-        // Start the app
+        // Start app
         init();
     </script>
 </body>
