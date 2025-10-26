@@ -1,137 +1,811 @@
-/* =====================  NOTIFICATION HELPERS  ===================== */
-// If you already have these elsewhere, keep one copy and remove duplicates.
-const PAWCAST_KEYS = {
-  photo: 'pawcastDogPhoto'
-};
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Pawcast">
+    <meta name="description" content="Weather forecasts for dog walking - perfect for Vancouver pawrents!">
+    <title>Pawcast - Weather for Dog Walking</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #ffecd2 0%, #bde0fe 100%);
+            min-height: 100vh;
+            padding: 20px;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-top: 20px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            color: #4a5568;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            margin-bottom: 20px;
+        }
+        
+        .setup-card {
+            text-align: center;
+        }
+        
+        .setup-card .dog-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .setup-card h2 {
+            font-size: 1.8rem;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        
+        .setup-card p {
+            color: #718096;
+            margin-bottom: 25px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            background: white;
+        }
+        
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #f97316;
+        }
+        
+        .input-group small {
+            display: block;
+            color: #718096;
+            margin-top: 8px;
+            font-size: 0.8rem;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: #f97316;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #ea580c;
+        }
+        
+        .btn:active {
+            transform: scale(0.98);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .loading .spinner {
+            font-size: 4rem;
+            animation: bounce 1.5s infinite;
+        }
+        
+        .loading p {
+            font-size: 1.2rem;
+            color: #4a5568;
+            margin-top: 15px;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .weather-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .temp-display {
+            flex: 1;
+        }
+        
+        .temp-display .temp-dual {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #2d3748;
+            line-height: 1.2;
+        }
+        
+        .temp-display .temp-dual .temp-primary {
+            font-size: 4rem;
+        }
+        
+        .temp-display .temp-dual .temp-secondary {
+            font-size: 1.5rem;
+            color: #64748b;
+            margin-left: 10px;
+        }
+        
+        .temp-display .description {
+            color: #4a5568;
+            text-transform: capitalize;
+            font-size: 1.1rem;
+            margin-top: 5px;
+        }
+        
+        .temp-display .feels-like {
+            color: #718096;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        .dog-avatar {
+            font-size: 5rem;
+            animation: bounce 2s infinite;
+        }
+        
+        .recommendation {
+            border: 3px solid;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .recommendation.perfect {
+            background: #d1fae5;
+            border-color: #34d399;
+        }
+        
+        .recommendation.quick {
+            background: #fef3c7;
+            border-color: #fbbf24;
+        }
+        
+        .recommendation.wait {
+            background: #dbeafe;
+            border-color: #60a5fa;
+        }
+        
+        .recommendation h2 {
+            font-size: 1.5rem;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+        
+        .recommendation p {
+            color: #4a5568;
+            font-size: 1.05rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-box {
+            background: #f0f9ff;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .stat-box .icon {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+        
+        .stat-box .label {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+        
+        .stat-box .value {
+            font-weight: bold;
+            color: #2d3748;
+            font-size: 1.1rem;
+        }
+        
+        .hourly-section h3 {
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+        
+        .hourly-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .hourly-item .time {
+            font-weight: 500;
+            color: #4a5568;
+            min-width: 80px;
+        }
+        
+        .hourly-item .weather-icon {
+            font-size: 1.5rem;
+        }
+        
+        .hourly-item .temp-both {
+            min-width: 100px;
+            text-align: right;
+        }
+        
+        .hourly-item .temp-both .primary {
+            font-weight: bold;
+            color: #2d3748;
+            font-size: 1.1rem;
+        }
+        
+        .hourly-item .temp-both .secondary {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-top: 2px;
+        }
+        
+        .settings-btn {
+            background: white;
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            color: #718096;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+        
+        .settings-btn:hover {
+            background: #f7fafc;
+            transform: translateY(-2px);
+        }
+        
+        .settings-btn:active {
+            transform: translateY(0);
+        }
+        
+        .location-btn {
+            background: white;
+            border: 2px solid #f97316;
+            color: #f97316;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        
+        .location-btn:hover {
+            background: #fff7ed;
+        }
+        
+        .location-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .profile-badge {
+            background: linear-gradient(135deg, #f97316 0%, #fb923c 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .profile-badge .dog-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .profile-badge .dog-breed {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+        
+        .time-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .time-display .current-time {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .time-display .current-date {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐾 Pawcast</h1>
+            <p id="location-name">Vancouver, BC</p>
+        </div>
+        
+        <div id="app"></div>
+    </div>
 
-// Tiny in-memory guard so we don't ask for permission repeatedly
-let __pawcastSWReady = null;
+    <script>
+        // Application State
+        let state = {
+            apiKey: 'a60e317285807726bd7aabe2225f17b7', // Your API key - embedded for all users
+            location: { 
+                lat: 49.2827, 
+                lon: -123.1207, 
+                name: 'Vancouver, BC' 
+            },
+            weather: null,
+            loading: false,
+            profile: JSON.parse(localStorage.getItem('pawcastProfile') || 'null')
+        };
 
-async function pawcastEnsureSW() {
-  if (!('serviceWorker' in navigator)) return null;
-  if (__pawcastSWReady) return __pawcastSWReady;
-  // Minimal service worker as a Blob so you don't need extra files
-  const swCode = `self.addEventListener('install',e=>self.skipWaiting());
-self.addEventListener('activate',e=>self.clients.claim());
-self.addEventListener('message',e=>{
-  const d=e.data||{};
-  if(d.title){ self.registration.showNotification(d.title, d.options||{}); }
-});
-self.addEventListener('notificationclick',e=>{
-  e.notification.close();
-  e.waitUntil(clients.openWindow('./'));
-});`;
-  const url = URL.createObjectURL(new Blob([swCode], { type: 'text/javascript' }));
-  try {
-    await navigator.serviceWorker.register(url);
-    __pawcastSWReady = navigator.serviceWorker.ready;
-    return __pawcastSWReady;
-  } catch (e) {
-    console.warn('SW registration failed', e);
-    return null;
-  }
-}
+        // Initialize the app
+        function init() {
+            if (!state.profile) {
+                renderProfileSetup();
+            } else {
+                fetchWeather();
+            }
+        }
 
-async function pawcastNotify(title, body, opts = {}) {
-  if (!('Notification' in window)) return;
-  if (Notification.permission !== 'granted') {
-    const p = await Notification.requestPermission();
-    if (p !== 'granted') return;
-  }
-  const reg = await pawcastEnsureSW();
-  const icon =
-    opts.icon ||
-    localStorage.getItem(PAWCAST_KEYS.photo) ||
-    'data:image/svg+xml;charset=utf-8,' +
-      encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><text x="16" y="44" font-size="32">🐾</text></svg>');
-  const payload = {
-    body,
-    icon,
-    badge: icon,
-    vibrate: [120, 40, 120],
-    tag: opts.tag || 'pawcast',
-    renotify: true
-  };
-  const ctrl = (await reg)?.active || navigator.serviceWorker.controller;
-  ctrl?.postMessage({ title, options: payload });
-}
+        // Fetch weather data from OpenWeather API
+        async function fetchWeather() {
+            state.loading = true;
+            renderLoading();
+            
+            try {
+                const response = await fetch(
+                    `https://api.openweathermap.org/data/2.5/forecast?lat=${state.location.lat}&lon=${state.location.lon}&units=metric&appid=${state.apiKey}`
+                );
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch weather');
+                }
+                
+                const data = await response.json();
+                processWeatherData(data);
+                renderWeather();
+            } catch (error) {
+                console.error('Weather fetch error:', error);
+                alert('Error fetching weather. Please try again or check your connection.');
+                renderProfileSetup();
+            }
+            
+            state.loading = false;
+        }
 
-/* ===============  COOLDOWN / DEDUP UTILS (localStorage)  =============== */
-function _nowMin() { return Math.floor(Date.now() / 60000); }
-function _key(type) { return `pawcast:last:${type}`; }
-function canNotify(type, cooldownMins) {
-  const last = parseInt(localStorage.getItem(_key(type) )|| '0', 10);
-  const now = _nowMin();
-  return now - last >= cooldownMins;
-}
-function markNotified(type) { localStorage.setItem(_key(type), String(_nowMin())); }
+        // Process the weather API response
+        function processWeatherData(data) {
+            const current = data.list[0];
+            const next3Hours = data.list.slice(0, 3);
+            
+            // Only flag HEAVY rain or dangerous weather - light conditions are OK!
+            const weatherMain = current.weather[0].main;
+            const weatherDesc = current.weather[0].description.toLowerCase();
+            
+            // Bad weather: heavy rain, thunderstorm, or extreme conditions
+            const isBadWeather = (main, desc) => {
+                if (main === 'Thunderstorm') return true; // Always bad
+                if (main === 'Rain' && (desc.includes('heavy') || desc.includes('moderate'))) return true;
+                if (main === 'Snow' && desc.includes('heavy')) return true;
+                return false;
+            };
+            
+            // Light drizzle, light rain, clouds = all OK for walking!
+            const hasHeavyRain = isBadWeather(weatherMain, weatherDesc);
+            const willRainHeavySoon = next3Hours.some(hour => 
+                isBadWeather(hour.weather[0].main, hour.weather[0].description.toLowerCase())
+            );
+            
+            // Check if light rain is coming (for "quick walk" warning)
+            const hasLightRain = weatherMain === 'Rain' || weatherMain === 'Drizzle';
+            const willRainLightSoon = next3Hours.some(hour => 
+                hour.weather[0].main === 'Rain' || hour.weather[0].main === 'Drizzle'
+            );
+            
+            state.weather = {
+                tempC: Math.round(current.main.temp),
+                feelsLikeC: Math.round(current.main.feels_like),
+                tempF: Math.round(current.main.temp * 9/5 + 32),
+                feelsLikeF: Math.round(current.main.feels_like * 9/5 + 32),
+                description: current.weather[0].description,
+                wind: Math.round(current.wind.speed * 3.6),
+                humidity: current.main.humidity,
+                hasHeavyRain,
+                willRainHeavySoon,
+                hasLightRain,
+                willRainLightSoon,
+                hourly: data.list.slice(0, 12)
+            };
+        }
 
-/* ===============  MAIN: CALL THIS AFTER state.weather IS READY  =============== */
-/**
- * maybeNotif – smart notifications based on weather flags you already compute.
- * @param {object} w   state.weather (expects: hasHeavyRain, willRainHeavySoon, hasLightRain, willRainLightSoon, tempC)
- * @param {object} opt options:
- *   dogName?: string
- *   locationName?: string
- *   tempLow?: number (default 3°C)
- *   tempHigh?: number (default 26°C)
- *   cooldownMins?: number (default 120 for heavy rain, 180 for others)
- *   enableRainStop?: boolean (default true)
- */
-async function maybeNotif(w, opt = {}) {
-  if (!w) return;
+        // Get dog emoji based on breed or weather
+        function getDogEmoji() {
+            if (state.profile && state.profile.breed) {
+                const breedEmojis = {
+                    'Labrador': '🦮',
+                    'Golden Retriever': '🐕‍🦺',
+                    'German Shepherd': '🐕‍🦺',
+                    'Poodle': '🐩',
+                    'Bulldog': '🐶',
+                    'Husky': '🐺',
+                    'Corgi': '🐕',
+                    'Chihuahua': '🐕',
+                    'Beagle': '🐕',
+                    'Dachshund': '🌭',
+                    'Mixed': '🐶',
+                    'Other': '🐕'
+                };
+                return breedEmojis[state.profile.breed] || '🐕';
+            }
+            
+            if (!state.weather) return '🐕';
+            if (state.weather.hasRain) return '🐕‍🦺';
+            if (state.weather.tempC < 5) return '🦮';
+            if (state.weather.tempC > 20) return '🐕';
+            return '🐶';
+        }
 
-  const dog = opt.dogName || 'your pup';
-  const place = opt.locationName ? ` in ${opt.locationName}` : '';
-  const low = Number.isFinite(opt.tempLow) ? opt.tempLow : 3;
-  const high = Number.isFinite(opt.tempHigh) ? opt.tempHigh : 26;
-  const heavyCD = opt.cooldownMins?.heavy ?? 120;   // mins
-  const softCD  = opt.cooldownMins?.soft  ?? 180;
-  const enableRainStop = opt.enableRainStop !== false;
+        // Get personalized walk recommendation
+        function getRecommendation() {
+            if (!state.weather) return null;
+            
+            const dogName = state.profile?.dogName || 'Your pup';
+            
+            if (state.weather.hasRain) {
+                return {
+                    class: 'wait',
+                    title: 'Puddle Alert! 🌧️',
+                    message: `Keep ${dogName}'s paws dry for now`
+                };
+            } else if (state.weather.willRainSoon) {
+                return {
+                    class: 'quick',
+                    title: 'Quick Zoomies Time! ⚡',
+                    message: `Perfect for a short walk with ${dogName} before rain`
+                };
+            } else {
+                return {
+                    class: 'perfect',
+                    title: 'Perfect Walkies Weather! 🎉',
+                    message: `${dogName} is ready for an adventure!`
+                };
+            }
+        }
 
-  // --- HEAVY RAIN (now/soon)
-  if ((w.hasHeavyRain || w.willRainHeavySoon) && canNotify('heavyRain', heavyCD)) {
-    await pawcastNotify('🌧️ Heavy rain alert', `Rain expected soon${place}. Quick walk for ${dog} before puddles!`);
-    markNotified('heavyRain');
-  }
+        // Request user's current location
+        function requestLocation() {
+            if (!navigator.geolocation) {
+                alert('Geolocation is not supported by your browser');
+                return;
+            }
+            
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    state.location = {
+                        lat: position.coords.latitude,
+                        lon: position.coords.longitude,
+                        name: 'Your Location'
+                    };
+                    document.getElementById('location-name').textContent = state.location.name;
+                    if (state.profile) {
+                        fetchWeather();
+                    }
+                },
+                (error) => {
+                    alert('Unable to get your location. Using Vancouver as default.');
+                }
+            );
+        }
 
-  // --- LIGHT RAIN SOON
-  if (!w.hasHeavyRain && (w.hasLightRain || w.willRainLightSoon) && canNotify('lightRain', softCD)) {
-    await pawcastNotify('🌦️ Drizzle incoming', `Light rain expected${place}. If ${dog} hates soggy paws, go now!`);
-    markNotified('lightRain');
-  }
+        // Render profile setup screen
+        function renderProfileSetup() {
+            const app = document.getElementById('app');
+            app.innerHTML = `
+                <div class="card setup-card">
+                    <div class="dog-icon">🐶</div>
+                    <h2>Tell us about your pup!</h2>
+                    <p>Customize your Pawcast experience</p>
+                    
+                    <div class="input-group">
+                        <label>Your Dog's Name</label>
+                        <input 
+                            type="text" 
+                            id="dog-name-input" 
+                            placeholder="e.g., Max, Bella, Charlie"
+                            value=""
+                        >
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Breed</label>
+                        <select id="dog-breed-input">
+                            <option value="Mixed">Mixed Breed</option>
+                            <option value="Labrador">Labrador Retriever</option>
+                            <option value="Golden Retriever">Golden Retriever</option>
+                            <option value="German Shepherd">German Shepherd</option>
+                            <option value="Poodle">Poodle</option>
+                            <option value="Bulldog">Bulldog</option>
+                            <option value="Husky">Siberian Husky</option>
+                            <option value="Corgi">Corgi</option>
+                            <option value="Chihuahua">Chihuahua</option>
+                            <option value="Beagle">Beagle</option>
+                            <option value="Dachshund">Dachshund</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Your Name (Optional)</label>
+                        <input 
+                            type="text" 
+                            id="owner-name-input" 
+                            placeholder="Your name"
+                            value=""
+                        >
+                    </div>
+                    
+                    <button class="btn" onclick="saveProfile()">
+                        Start Tracking Walkies! 🐾
+                    </button>
+                    
+                    <button class="location-btn" onclick="requestLocation()">
+                        📍 Use My Current Location
+                    </button>
+                </div>
+            `;
+        }
 
-  // --- COLD / HOT
-  if (w.tempC <= low && canNotify('tooCold', softCD)) {
-    await pawcastNotify('🧣 Brrr!', `${w.tempC}°C${place}. Pop on a cozy jacket for ${dog}.`);
-    markNotified('tooCold');
-  }
-  if (w.tempC >= high && canNotify('tooHot', softCD)) {
-    await pawcastNotify('🔥 It’s toasty', `${w.tempC}°C${place}. Go early/late and bring water for ${dog}.`);
-    markNotified('tooHot');
-  }
+        // Render loading screen
+        function renderLoading() {
+            const app = document.getElementById('app');
+            app.innerHTML = `
+                <div class="card loading">
+                    <div class="spinner">🐾</div>
+                    <p>Sniffing the weather...</p>
+                </div>
+            `;
+        }
 
-  // --- RAIN STOPPED (edge-triggered)
-  if (enableRainStop) {
-    const WAS_RAINING = 'pawcast:wasRaining';
-    const was = localStorage.getItem(WAS_RAINING) === '1';
-    const isRainingNow = w.hasHeavyRain || w.hasLightRain;
-    if (was && !isRainingNow && canNotify('rainStopped', 90)) {
-      await pawcastNotify('✨ Rain stopped!', `Skies cleared${place}. Great time to walk ${dog}.`);
-      markNotified('rainStopped');
-    }
-    localStorage.setItem(WAS_RAINING, isRainingNow ? '1' : '0');
-  }
-}
+        // Render main weather display
+        function renderWeather() {
+            const rec = getRecommendation();
+            const app = document.getElementById('app');
+            
+            // Build hourly forecast HTML - showing 12 hours
+            let hourlyHtml = '';
+            state.weather.hourly.forEach(hour => {
+                const time = new Date(hour.dt * 1000);
+                const timeStr = time.toLocaleTimeString('en-US', { 
+                    hour: 'numeric', 
+                    hour12: true 
+                });
+                
+                // Get appropriate weather icon based on condition
+                const weatherMain = hour.weather[0].main;
+                let weatherIcon = '☁️'; // default clouds
+                if (weatherMain === 'Clear') weatherIcon = '☀️';
+                else if (weatherMain === 'Rain') weatherIcon = '🌧️';
+                else if (weatherMain === 'Drizzle') weatherIcon = '🌦️';
+                else if (weatherMain === 'Thunderstorm') weatherIcon = '⛈️';
+                else if (weatherMain === 'Snow') weatherIcon = '❄️';
+                else if (weatherMain === 'Clouds') weatherIcon = '☁️';
+                
+                const tempC = Math.round(hour.main.temp);
+                const tempF = Math.round(hour.main.temp * 9/5 + 32);
+                
+                hourlyHtml += `
+                    <div class="hourly-item">
+                        <span class="time">${timeStr}</span>
+                        <span class="weather-icon">${weatherIcon}</span>
+                        <div class="temp-both">
+                            <div class="primary">${tempC}°C</div>
+                            <div class="secondary">${tempF}°F</div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            // Profile badge if profile exists
+            const profileBadge = state.profile ? `
+                <div class="profile-badge">
+                    <div class="dog-name">${getDogEmoji()} ${state.profile.dogName}</div>
+                    <div class="dog-breed">${state.profile.breed}</div>
+                </div>
+            ` : '';
+            
+            app.innerHTML = `
+                <div class="time-display">
+                    <div class="current-time" id="current-time">--:--</div>
+                    <div class="current-date" id="current-date">Loading...</div>
+                </div>
+                
+                ${profileBadge}
+                
+                <div class="card">
+                    <div class="weather-header">
+                        <div class="temp-display">
+                            <div class="temp-dual">
+                                <span class="temp-primary">${state.weather.tempC}°C</span>
+                                <span class="temp-secondary">${state.weather.tempF}°F</span>
+                            </div>
+                            <div class="description">${state.weather.description}</div>
+                            <div class="feels-like">Feels like ${state.weather.feelsLikeC}°C / ${state.weather.feelsLikeF}°F</div>
+                        </div>
+                        <div class="dog-avatar">${getDogEmoji()}</div>
+                    </div>
+                    
+                    <div class="recommendation ${rec.class}">
+                        <h2>${rec.title}</h2>
+                        <p>${rec.message}</p>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="icon">💨</div>
+                            <div class="label">Wind</div>
+                            <div class="value">${state.weather.wind} km/h</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="icon">💧</div>
+                            <div class="label">Humidity</div>
+                            <div class="value">${state.weather.humidity}%</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="icon">⏰</div>
+                            <div class="label">Next 3h</div>
+                            <div class="value">${state.weather.willRainSoon ? '🌧️' : '✨'}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="hourly-section">
+                        <h3>Next 12 Hours Sniff-cast</h3>
+                        ${hourlyHtml}
+                    </div>
+                </div>
+                
+                <div class="settings-btn" onclick="editProfile()">
+                    🐕 Edit Profile
+                </div>
+                <div class="settings-btn" onclick="requestLocation()">
+                    📍 Update Location
+                </div>
+            `;
+            
+            // Start the clock
+            updateClock();
+            setInterval(updateClock, 1000);
+        }
+        
+        // Update clock display
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { 
+                hour: 'numeric',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true 
+            });
+            const dateStr = now.toLocaleDateString('en-US', { 
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric'
+            });
+            
+            const timeEl = document.getElementById('current-time');
+            const dateEl = document.getElementById('current-date');
+            
+            if (timeEl) timeEl.textContent = timeStr;
+            if (dateEl) dateEl.textContent = dateStr;
+        }
 
-/* =====================  HOW TO CALL  ===================== */
-// After you compute state.weather (e.g., at the end of process/render):
-maybeNotif(state.weather, {
-  dogName: state?.profile?.dogName,
-  locationName: state?.location?.name,
-  tempLow: 5,     // tweak if you like
-  tempHigh: 27,   // tweak if you like
-  // cooldownMins: { heavy: 120, soft: 180 }, // optional overrides
-  enableRainStop: true
-});
+        // Save profile
+        function saveProfile() {
+            const dogName = document.getElementById('dog-name-input').value.trim();
+            const breed = document.getElementById('dog-breed-input').value;
+            const ownerName = document.getElementById('owner-name-input').value.trim();
+            
+            if (!dogName) {
+                alert('Please enter your dog\'s name');
+                return;
+            }
+            
+            state.profile = {
+                dogName,
+                breed,
+                ownerName: ownerName || 'Pawrent'
+            };
+            
+            localStorage.setItem('pawcastProfile', JSON.stringify(state.profile));
+            fetchWeather();
+        }
 
+        // Edit profile
+        function editProfile() {
+            renderProfileSetup();
+            if (state.profile) {
+                setTimeout(() => {
+                    document.getElementById('dog-name-input').value = state.profile.dogName;
+                    document.getElementById('dog-breed-input').value = state.profile.breed;
+                    document.getElementById('owner-name-input').value = state.profile.ownerName;
+                }, 100);
+            }
+        }
+
+        // Start the app
+        init();
+    </script>
+</body>
+</html>
